@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=AlphaVideo Preview
+Exec=example_alpha_video
+Icon=example_alpha_video
+Categories=Utility;
+Terminal=false

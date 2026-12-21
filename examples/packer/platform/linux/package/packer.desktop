@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=packer
+Exec=packer
+Icon=packer
+Categories=Utility;
+Terminal=false
