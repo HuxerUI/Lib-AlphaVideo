@@ -40,18 +40,18 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
   ThemeSpec spec = dark ? HuxerDarkThemeSpec() : HuxerLightThemeSpec();
   if (dark) {
     spec.colors.background = Color::Rgb(20, 20, 22);
-    spec.colors.surface = Color::Rgb(28, 28, 31);
-    spec.colors.surface_container_low = Color::Rgb(24, 24, 27);
+    spec.colors.surface = Color::Rgb(23, 26, 39);
+    spec.colors.surface_container_low = Color::Rgb(16, 19, 30);
     spec.colors.surface_container = Color::Rgb(33, 33, 37);
-    spec.colors.surface_container_high = Color::Rgb(40, 40, 45);
-    spec.colors.surface_container_highest = Color::Rgb(58, 58, 65);
-    spec.colors.primary = Color::Rgb(10, 132, 255);
+    spec.colors.surface_container_high = Color::Rgb(38, 43, 62);
+    spec.colors.surface_container_highest = Color::Rgb(58, 62, 89);
+    spec.colors.primary = Color::Rgb(112, 97, 238);
     spec.colors.on_primary = Color::White();
     spec.colors.primary_container = Color::Rgb(10, 132, 255, 0.14F);
-    spec.colors.on_primary_container = Color::Rgb(120, 184, 255);
+    spec.colors.on_primary_container = Color::Rgb(192, 182, 255);
     spec.colors.on_surface = Color::Rgb(236, 236, 239);
-    spec.colors.on_surface_variant = Color::Rgb(142, 142, 149);
-    spec.colors.outline = Color::Rgb(46, 46, 52);
+    spec.colors.on_surface_variant = Color::Rgb(168, 177, 201);
+    spec.colors.outline = Color::Rgb(49, 55, 75);
     spec.colors.error = Color::Rgb(239, 100, 100);
   } else {
     spec.colors.background = Color::Rgb(238, 238, 241);
@@ -60,10 +60,10 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
     spec.colors.surface_container = Color::Rgb(245, 245, 247);
     spec.colors.surface_container_high = Color::Rgb(239, 239, 243);
     spec.colors.surface_container_highest = Color::Rgb(226, 226, 232);
-    spec.colors.primary = Color::Rgb(0, 122, 255);
+    spec.colors.primary = Color::Rgb(90, 74, 214);
     spec.colors.on_primary = Color::White();
     spec.colors.primary_container = Color::Rgb(0, 122, 255, 0.10F);
-    spec.colors.on_primary_container = Color::Rgb(0, 100, 214);
+    spec.colors.on_primary_container = Color::Rgb(82, 60, 194);
     spec.colors.on_surface = Color::Rgb(20, 20, 23);
     spec.colors.on_surface_variant = Color::Rgb(108, 108, 115);
     spec.colors.outline = Color::Rgb(224, 224, 229);
@@ -154,7 +154,7 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
   seg_style.segment_corner_radii = CornerRadii{4.0F};
   seg_style.track_padding = EdgeInsets::All(2.0F);
   seg_style.background = Color::Transparent();
-  seg_style.selected_background = dark ? Color::Rgb(58, 58, 65) : Color::White();
+  seg_style.selected_background = dark ? Color::Rgb(64, 57, 111) : Color::Rgb(232, 229, 255);
   seg_style.border = Border{.color = Color::Transparent(), .width = 0.0F};
   seg_style.selected_border = dark ? Border{.color = Color::Rgb(255, 255, 255, 0.06F), .width = 1.0F}
                                    : Border{.color = Color::Rgb(0, 0, 0, 0.08F), .width = 1.0F};
@@ -162,10 +162,10 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
       .font = Font::System(11.5F).WithWeight(FontWeight::Medium),
       .foreground = spec.colors.on_surface_variant,
   };
-  seg_style.selected_label = spec.colors.on_surface;
+  seg_style.selected_label = dark ? Color::White() : spec.colors.on_primary_container;
   seg_style.padding = EdgeInsets::Symmetric(8.0F, 2.0F);
   seg_style.minimum_segment_width = 30.0F;
-  seg_style.minimum_height = 22.0F;
+  seg_style.minimum_height = 26.0F;
   def.Set(seg_style);
 
   SwitchStyle sw_style = SwitchStyle::Default();
@@ -256,12 +256,11 @@ std::string FormatNormalizedRectPixels(const Rect& norm, const Size& coded) {
 }
 
 [[huxerui::composable]]
-View MonochromePrimary(View content) {
+View PrimaryAction(View content) {
   const auto& theme = UseTheme();
-  const bool dark = theme.brightness == ThemeBrightness::Dark;
   auto style = UseEnvironment<ButtonStyle>();
-  const Color bg = dark ? Color::Rgb(236, 236, 239) : Color::Rgb(24, 24, 27);
-  const Color fg = dark ? Color::Rgb(20, 20, 22) : Color::White();
+  const Color bg = theme.colors.primary;
+  const Color fg = theme.colors.on_primary;
   style.normal.background = bg;
   style.normal.foreground = fg;
   style.normal.border = Border{.color = Color::Transparent(), .width = 0.0F};
@@ -293,8 +292,8 @@ View SectionHeading(StringVariant title) {
   const auto& theme = UseTheme();
   return Text(std::move(title))
       .Style(TextStyle{
-          .font = Font::System(11.0F).WithWeight(FontWeight::SemiBold),
-          .foreground = theme.colors.on_surface_variant,
+          .font = Font::System(11.5F).WithWeight(FontWeight::Bold),
+          .foreground = theme.colors.on_primary_container,
       });
 }
 
@@ -310,7 +309,7 @@ View KvRow(StringVariant label, StringVariant value, bool monospace) {
         .With(Grow(1.0F)),
     Text(std::move(value))
         .Style(TextStyle{
-            .font = monospace ? Font::Monospace(11.5F) : Font::System(12.0F).WithWeight(FontWeight::Medium),
+            .font = monospace ? Font::Monospace(12.0F) : Font::System(12.0F).WithWeight(FontWeight::Medium),
             .foreground = theme.colors.on_surface,
         })
         .LineLimit(1)
@@ -323,8 +322,8 @@ View StageBackdropCanvas(std::size_t mode, bool dark) {
     const Rect full{0.0F, 0.0F, size.width, size.height};
     if (mode == 0) {
       constexpr float tile = 16.0F;
-      const Color c0 = dark ? Color::Rgb(23, 23, 26) : Color::Rgb(228, 228, 234);
-      const Color c1 = dark ? Color::Rgb(33, 33, 38) : Color::Rgb(243, 243, 247);
+      const Color c0 = dark ? Color::Rgb(14, 17, 28) : Color::Rgb(228, 228, 234);
+      const Color c1 = dark ? Color::Rgb(23, 27, 42) : Color::Rgb(243, 243, 247);
       paint.DrawRect(full, Brush(c0));
       for (float y = 0.0F; y < size.height; y += tile) {
         const int row = static_cast<int>(y / tile);
@@ -335,7 +334,7 @@ View StageBackdropCanvas(std::size_t mode, bool dark) {
         }
       }
     } else if (mode == 1) {
-      paint.DrawRect(full, Brush(Color::Rgb(14, 14, 16)));
+      paint.DrawRect(full, Brush(Color::Rgb(10, 11, 20)));
     } else if (mode == 2) {
       paint.DrawRect(full, Brush(Color::Rgb(248, 248, 250)));
     } else {
@@ -526,11 +525,11 @@ View PreviewWorkspace(State<bool> dark_mode) {
   View title_bar = WindowTitleBar {
     Row {
       Image(app::images::brand_alpha)
-          .Tint(theme.colors.on_surface)
-          .With(Frame{.width = 16.0F, .height = 16.0F}),
+          .Tint(theme.colors.on_primary_container)
+          .With(Frame{.width = 20.0F, .height = 20.0F}),
       Text(app::strings::app_name)
           .Style(TextStyle{
-              .font = Font::System(12.5F).WithWeight(FontWeight::SemiBold),
+              .font = Font::System(14.0F).WithWeight(FontWeight::SemiBold),
               .foreground = theme.colors.on_surface,
           }),
     }.With(Spacing(8.0F), CrossAlign(CrossAxisAlignment::Center)),
@@ -577,7 +576,7 @@ View PreviewWorkspace(State<bool> dark_mode) {
               })
               .Align(TextAlign::Center),
           Row {
-            MonochromePrimary(Button(app::strings::btn_browse).OnClick(browse_file)),
+            PrimaryAction(Button(app::strings::btn_browse).OnClick(browse_file)),
             Button(app::strings::btn_open_packer_demo).OnClick(open_last_packer),
           }.With(Spacing(8.0F)),
         }.With(
@@ -592,8 +591,9 @@ View PreviewWorkspace(State<bool> dark_mode) {
             Button(StringVariant::Format(app::strings::hud_underlay_btn, cur_bg_clicks))
                 .OnClick([bg_clicks] { bg_clicks += 1; }),
         }.With(
-            MainAlign(MainAxisAlignment::Center),
-            CrossAlign(CrossAxisAlignment::Center)
+            MainAlign(MainAxisAlignment::End),
+            CrossAlign(CrossAxisAlignment::Start),
+            Padding(16.0F)
         ))
       : View{};
 
@@ -719,7 +719,7 @@ View PreviewWorkspace(State<bool> dark_mode) {
             .OnChanged([path_value](const TextEditingValue& next) { path_value = next; })
             .OnSubmitted([path_value, play_from_path] { play_from_path(path_value.Get().text); })
             .With(Grow(1.0F)),
-        MonochromePrimary(
+        PrimaryAction(
             Button(app::strings::btn_load_play).OnClick([path_value, play_from_path] {
               play_from_path(path_value.Get().text);
             })),
@@ -785,7 +785,7 @@ View PreviewWorkspace(State<bool> dark_mode) {
   View right_inspector = ScrollView(std::move(inspector_body))
       .FillViewport()
       .With(
-          Frame{.width = 288.0F},
+          Frame{.width = 304.0F},
           Background{theme.colors.surface},
           ScrollBar()
       );

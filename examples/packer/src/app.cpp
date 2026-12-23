@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -94,18 +95,18 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
   ThemeSpec spec = dark ? HuxerDarkThemeSpec() : HuxerLightThemeSpec();
   if (dark) {
     spec.colors.background = Color::Rgb(20, 20, 22);
-    spec.colors.surface = Color::Rgb(28, 28, 31);
-    spec.colors.surface_container_low = Color::Rgb(24, 24, 27);
+    spec.colors.surface = Color::Rgb(23, 26, 39);
+    spec.colors.surface_container_low = Color::Rgb(16, 19, 30);
     spec.colors.surface_container = Color::Rgb(33, 33, 37);
-    spec.colors.surface_container_high = Color::Rgb(40, 40, 45);
-    spec.colors.surface_container_highest = Color::Rgb(58, 58, 65);
-    spec.colors.primary = Color::Rgb(10, 132, 255);
+    spec.colors.surface_container_high = Color::Rgb(38, 43, 62);
+    spec.colors.surface_container_highest = Color::Rgb(58, 62, 89);
+    spec.colors.primary = Color::Rgb(112, 97, 238);
     spec.colors.on_primary = Color::White();
     spec.colors.primary_container = Color::Rgb(10, 132, 255, 0.14F);
-    spec.colors.on_primary_container = Color::Rgb(120, 184, 255);
+    spec.colors.on_primary_container = Color::Rgb(192, 182, 255);
     spec.colors.on_surface = Color::Rgb(236, 236, 239);
-    spec.colors.on_surface_variant = Color::Rgb(142, 142, 149);
-    spec.colors.outline = Color::Rgb(46, 46, 52);
+    spec.colors.on_surface_variant = Color::Rgb(168, 177, 201);
+    spec.colors.outline = Color::Rgb(49, 55, 75);
     spec.colors.error = Color::Rgb(239, 100, 100);
   } else {
     spec.colors.background = Color::Rgb(238, 238, 241);
@@ -114,10 +115,10 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
     spec.colors.surface_container = Color::Rgb(245, 245, 247);
     spec.colors.surface_container_high = Color::Rgb(239, 239, 243);
     spec.colors.surface_container_highest = Color::Rgb(226, 226, 232);
-    spec.colors.primary = Color::Rgb(0, 122, 255);
+    spec.colors.primary = Color::Rgb(90, 74, 214);
     spec.colors.on_primary = Color::White();
     spec.colors.primary_container = Color::Rgb(0, 122, 255, 0.10F);
-    spec.colors.on_primary_container = Color::Rgb(0, 100, 214);
+    spec.colors.on_primary_container = Color::Rgb(82, 60, 194);
     spec.colors.on_surface = Color::Rgb(20, 20, 23);
     spec.colors.on_surface_variant = Color::Rgb(108, 108, 115);
     spec.colors.outline = Color::Rgb(224, 224, 229);
@@ -208,7 +209,7 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
   seg_style.segment_corner_radii = CornerRadii{4.0F};
   seg_style.track_padding = EdgeInsets::All(2.0F);
   seg_style.background = Color::Transparent();
-  seg_style.selected_background = dark ? Color::Rgb(58, 58, 65) : Color::White();
+  seg_style.selected_background = dark ? Color::Rgb(64, 57, 111) : Color::Rgb(232, 229, 255);
   seg_style.border = Border{.color = Color::Transparent(), .width = 0.0F};
   seg_style.selected_border = dark ? Border{.color = Color::Rgb(255, 255, 255, 0.06F), .width = 1.0F}
                                    : Border{.color = Color::Rgb(0, 0, 0, 0.08F), .width = 1.0F};
@@ -216,10 +217,10 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
       .font = Font::System(11.5F).WithWeight(FontWeight::Medium),
       .foreground = spec.colors.on_surface_variant,
   };
-  seg_style.selected_label = spec.colors.on_surface;
+  seg_style.selected_label = dark ? Color::White() : spec.colors.on_primary_container;
   seg_style.padding = EdgeInsets::Symmetric(8.0F, 2.0F);
   seg_style.minimum_segment_width = 30.0F;
-  seg_style.minimum_height = 22.0F;
+  seg_style.minimum_height = 26.0F;
   def.Set(seg_style);
 
   SwitchStyle sw_style = SwitchStyle::Default();
@@ -330,12 +331,11 @@ StringVariant StatusVariant(const PackerStatus& status) {
 }
 
 [[huxerui::composable]]
-View MonochromePrimary(View content) {
+View PrimaryAction(View content) {
   const auto& theme = UseTheme();
-  const bool dark = theme.brightness == ThemeBrightness::Dark;
   auto style = UseEnvironment<ButtonStyle>();
-  const Color bg = dark ? Color::Rgb(236, 236, 239) : Color::Rgb(24, 24, 27);
-  const Color fg = dark ? Color::Rgb(20, 20, 22) : Color::White();
+  const Color bg = theme.colors.primary;
+  const Color fg = theme.colors.on_primary;
   style.normal.background = bg;
   style.normal.foreground = fg;
   style.normal.border = Border{.color = Color::Transparent(), .width = 0.0F};
@@ -356,8 +356,8 @@ View SectionHeading(StringVariant title) {
   const auto& theme = UseTheme();
   return Text(std::move(title))
       .Style(TextStyle{
-          .font = Font::System(11.0F).WithWeight(FontWeight::SemiBold),
-          .foreground = theme.colors.on_surface_variant,
+          .font = Font::System(11.5F).WithWeight(FontWeight::Bold),
+          .foreground = theme.colors.on_primary_container,
       });
 }
 
@@ -380,8 +380,8 @@ View StageBackdropCanvas(std::size_t mode, bool dark) {
     const Rect full{0.0F, 0.0F, size.width, size.height};
     if (mode == 0) {
       constexpr float tile = 16.0F;
-      const Color c0 = dark ? Color::Rgb(23, 23, 26) : Color::Rgb(228, 228, 234);
-      const Color c1 = dark ? Color::Rgb(33, 33, 38) : Color::Rgb(243, 243, 247);
+      const Color c0 = dark ? Color::Rgb(14, 17, 28) : Color::Rgb(228, 228, 234);
+      const Color c1 = dark ? Color::Rgb(23, 27, 42) : Color::Rgb(243, 243, 247);
       paint.DrawRect(full, Brush(c0));
       for (float y = 0.0F; y < size.height; y += tile) {
         const int row = static_cast<int>(y / tile);
@@ -392,7 +392,7 @@ View StageBackdropCanvas(std::size_t mode, bool dark) {
         }
       }
     } else if (mode == 1) {
-      paint.DrawRect(full, Brush(Color::Rgb(14, 14, 16)));
+      paint.DrawRect(full, Brush(Color::Rgb(10, 11, 20)));
     } else if (mode == 2) {
       paint.DrawRect(full, Brush(Color::Rgb(248, 248, 250)));
     } else {
@@ -426,10 +426,22 @@ View PackerWorkspace(State<bool> dark_mode) {
   auto status_state = UseState(PackerStatus{});
   auto loaded_frames = UseState(std::make_shared<std::vector<Bitmap>>());
   auto loaded_info = UseState(LoadedInfo{});
+  auto frame_index = UseState<std::uint32_t>(0);
+  const auto set_source = [controller, loaded_frames, loaded_info, frame_index](
+                              std::shared_ptr<std::vector<Bitmap>> frames, LoadedKind kind) {
+    controller.Clear();
+    frame_index = 0;
+    loaded_info = LoadedInfo{.kind = kind,
+                             .frame_count = static_cast<std::uint32_t>(frames->size()),
+                             .width = frames->front().PixelWidth(),
+                             .height = frames->front().PixelHeight()};
+    loaded_frames = std::move(frames);
+  };
   auto bg_clicks = UseState(0);
 
   const std::size_t cur_fmt_idx = format_index;
-  const std::size_t cur_layout_idx = layout_index;
+  const std::size_t layout_offset = kFormats[cur_fmt_idx] == AlphaPackOutputFormat::SplitMp4 ? 1 : 0;
+  const std::size_t cur_layout_idx = std::max(layout_offset, layout_index.Get());
   const std::size_t cur_fps_idx = fps_index;
   const bool cur_dilate = dilate_edges;
   const std::size_t cur_backdrop = backdrop_mode;
@@ -450,7 +462,7 @@ View PackerWorkspace(State<bool> dark_mode) {
   const auto window = UseWindow();
   Lifecycle([window, window_title] { window.SetTitle(window_title); }, window_title);
 
-  auto decode_file_refs = [tasks, loaded_frames, loaded_info, busy, progress_value, status_state](
+  auto decode_file_refs = [tasks, set_source, busy, progress_value, status_state](
                               std::vector<FileReference> refs) {
     if (refs.empty()) {
       busy = false;
@@ -462,7 +474,7 @@ View PackerWorkspace(State<bool> dark_mode) {
       return NaturalLess(a.Name(), b.Name());
     });
 
-    tasks.Launch([refs = std::move(refs), loaded_frames, loaded_info, busy, progress_value, status_state]() -> Task<void> {
+    tasks.Launch([refs = std::move(refs), set_source, busy, progress_value, status_state]() -> Task<void> {
       auto decoded = std::make_shared<std::vector<Bitmap>>();
       decoded->reserve(refs.size());
       for (std::size_t i = 0; i < refs.size(); ++i) {
@@ -501,8 +513,7 @@ View PackerWorkspace(State<bool> dark_mode) {
       const auto count = static_cast<std::uint32_t>(decoded->size());
       const std::uint32_t w = (*decoded)[0].PixelWidth();
       const std::uint32_t h = (*decoded)[0].PixelHeight();
-      loaded_frames = decoded;
-      loaded_info = LoadedInfo{.kind = LoadedKind::Sequence, .frame_count = count, .width = w, .height = h};
+      set_source(decoded, LoadedKind::Sequence);
       busy = false;
       progress_value = std::nullopt;
       status_state = PackerStatus{.kind = StatusKind::LoadedReady, .a = count, .b = w, .c = h};
@@ -606,7 +617,7 @@ View PackerWorkspace(State<bool> dark_mode) {
     });
   };
 
-  auto load_folder = [tasks, input_dir_value, loaded_frames, loaded_info, busy, progress_value, status_state]() {
+  auto load_folder = [tasks, input_dir_value, set_source, busy, progress_value, status_state]() {
     if (busy.Get()) {
       return;
     }
@@ -618,7 +629,7 @@ View PackerWorkspace(State<bool> dark_mode) {
     busy = true;
     progress_value = 0.0F;
     status_state = PackerStatus{.kind = StatusKind::ScanningDir};
-    tasks.Launch([dir_text = dir_val.text, loaded_frames, loaded_info, busy, progress_value, status_state]() -> Task<void> {
+    tasks.Launch([dir_text = dir_val.text, set_source, busy, progress_value, status_state]() -> Task<void> {
       std::string scan_err;
       const auto files = co_await RunWorker([dir_text, &scan_err] {
         return ScanImageSequenceDirectory(File(dir_text), scan_err);
@@ -670,26 +681,24 @@ View PackerWorkspace(State<bool> dark_mode) {
       const auto count = static_cast<std::uint32_t>(decoded->size());
       const std::uint32_t w = (*decoded)[0].PixelWidth();
       const std::uint32_t h = (*decoded)[0].PixelHeight();
-      loaded_frames = decoded;
-      loaded_info = LoadedInfo{.kind = LoadedKind::Sequence, .frame_count = count, .width = w, .height = h};
+      set_source(decoded, LoadedKind::Sequence);
       busy = false;
       progress_value = std::nullopt;
       status_state = PackerStatus{.kind = StatusKind::LoadedReady, .a = count, .b = w, .c = h};
     });
   };
 
-  auto generate_demo = [tasks, loaded_frames, loaded_info, busy, status_state, launch_pack](bool auto_export) {
+  auto generate_demo = [tasks, set_source, busy, status_state, launch_pack](bool auto_export) {
     if (busy.Get()) {
       return;
     }
     busy = true;
     status_state = PackerStatus{.kind = StatusKind::GeneratingDemo, .a = 60U, .b = 384U, .c = 384U};
-    tasks.Launch([loaded_frames, loaded_info, busy, status_state, launch_pack, auto_export]() -> Task<void> {
+    tasks.Launch([set_source, busy, status_state, launch_pack, auto_export]() -> Task<void> {
       auto generated = co_await RunWorker([] {
         return std::make_shared<std::vector<Bitmap>>(GenerateDemoSequence(384, 384, 60));
       });
-      loaded_frames = generated;
-      loaded_info = LoadedInfo{.kind = LoadedKind::Demo, .frame_count = 60U, .width = 384U, .height = 384U};
+      set_source(generated, LoadedKind::Demo);
       busy = false;
       status_state = PackerStatus{.kind = StatusKind::DemoReady};
       if (auto_export) {
@@ -702,11 +711,11 @@ View PackerWorkspace(State<bool> dark_mode) {
   View title_bar = WindowTitleBar {
     Row {
       Image(app::images::brand_alpha)
-          .Tint(theme.colors.on_surface)
-          .With(Frame{.width = 16.0F, .height = 16.0F}),
+          .Tint(theme.colors.on_primary_container)
+          .With(Frame{.width = 20.0F, .height = 20.0F}),
       Text(app::strings::app_name)
           .Style(TextStyle{
-              .font = Font::System(12.5F).WithWeight(FontWeight::SemiBold),
+              .font = Font::System(14.0F).WithWeight(FontWeight::SemiBold),
               .foreground = theme.colors.on_surface,
           }),
     }.With(Spacing(8.0F), CrossAlign(CrossAxisAlignment::Center)),
@@ -759,9 +768,19 @@ View PackerWorkspace(State<bool> dark_mode) {
               }),
         }.With(Spacing(8.0F), CrossAlign(CrossAxisAlignment::Center)));
 
+  const auto& frames = *loaded_frames.Get();
+  std::vector<View> thumbnails;
+  const auto sample_count = std::min<std::size_t>(frames.size(), 5);
+  for (std::size_t i = 0; i < sample_count; ++i) {
+    const auto& sample = frames[i * frames.size() / sample_count];
+    thumbnails.push_back(Image(sample).Fit(ImageFit::Contain).With(Frame{.height = 46.0F}, Grow()));
+  }
+
   View drop_well = Column {
     std::move(drop_content),
+    frames.empty() ? View{} : Row(std::move(thumbnails)).With(Spacing(6.0F)),
   }.With(
+      Spacing(6.0F),
       Padding(EdgeInsets::Symmetric(12.0F, 12.0F)),
       CrossAlign(cur_loaded.kind == LoadedKind::None ? CrossAxisAlignment::Center : CrossAxisAlignment::Stretch),
       Background{cur_drop_hover ? theme.colors.primary_container : theme.colors.surface_container_low},
@@ -826,12 +845,12 @@ View PackerWorkspace(State<bool> dark_mode) {
       InspectorRow(
           app::strings::label_layout,
           Select(
-              kLayouts,
-              cur_layout_idx,
+              std::span(kLayouts).subspan(layout_offset),
+              cur_layout_idx - layout_offset,
               [](AlphaPackLayout lay) {
                 return Text(LayoutResource(lay)).LineLimit(1).Overflow(TextOverflow::Ellipsis);
               })
-              .OnChanged([layout_index](std::size_t idx) { layout_index = idx; })),
+              .OnChanged([layout_index, layout_offset](std::size_t idx) { layout_index = idx + layout_offset; })),
       InspectorRow(
           app::strings::label_fps,
           SegmentedButton({"24", "30", "60"}, cur_fps_idx).OnChanged([fps_index](std::size_t idx) {
@@ -855,7 +874,7 @@ View PackerWorkspace(State<bool> dark_mode) {
       TextField(output_path_value)
           .Placeholder(app::strings::placeholder_output_path)
           .OnChanged([output_path_value](const TextEditingValue& next) { output_path_value = next; }),
-      MonochromePrimary(
+      PrimaryAction(
           Button(is_busy ? app::strings::btn_exporting : app::strings::btn_export)
               .OnClick(run_pack)
               .With(Enabled{!is_busy})),
@@ -871,7 +890,7 @@ View PackerWorkspace(State<bool> dark_mode) {
   View left_inspector = ScrollView(std::move(inspector_body))
       .FillViewport()
       .With(
-          Frame{.width = 304.0F},
+          Frame{.width = 318.0F},
           Background{theme.colors.surface},
           ScrollBar()
       );
@@ -881,7 +900,7 @@ View PackerWorkspace(State<bool> dark_mode) {
                        : cur_backdrop == 3 ? Color::Rgb(236, 253, 245)
                        : cur_backdrop == 1 ? Color::Rgb(161, 161, 170)
                                            : theme.colors.on_surface_variant;
-  View empty_prompt = !has_preview
+  View empty_prompt = !has_preview && cur_loaded.kind == LoadedKind::None
       ? View(Column {
           Text(app::strings::empty_hint)
               .Style(TextStyle{
@@ -889,7 +908,7 @@ View PackerWorkspace(State<bool> dark_mode) {
                   .foreground = empty_fg,
               })
               .Align(TextAlign::Center),
-          MonochromePrimary(
+          PrimaryAction(
               Button(app::strings::btn_quickstart)
                   .OnClick([generate_demo] { generate_demo(true); })
                   .With(Enabled{!is_busy})),
@@ -901,17 +920,17 @@ View PackerWorkspace(State<bool> dark_mode) {
       : View{};
 
   // Subtle underlay target for PassThrough verification
-  View underlay_target = has_preview
+  View underlay_target = player_status.first_frame_rendered
       ? View(Column {
             Button(StringVariant::Format(app::strings::hud_underlay_btn, cur_bg_clicks))
                 .OnClick([bg_clicks] { bg_clicks += 1; }),
         }.With(
-            MainAlign(MainAxisAlignment::Center),
-            CrossAlign(CrossAxisAlignment::Center)
+            MainAlign(MainAxisAlignment::End),
+            CrossAlign(CrossAxisAlignment::Start),
+            Padding(16.0F)
         ))
       : View{};
 
-  // Docked 38px flat bottom bar (replaces floating AI glass HUD)
   View bottom_bar = Row {
     IconButton(
         is_playing ? app::images::pause : app::images::play,
@@ -961,7 +980,23 @@ View PackerWorkspace(State<bool> dark_mode) {
       Background{theme.colors.surface}
   );
 
-  // Full-bleed edge-to-edge stage column
+  const bool show_source = !player_status.first_frame_rendered && !frames.empty();
+  const auto index = show_source ? std::min(frame_index.Get(), cur_loaded.frame_count - 1) : 0U;
+  View frame_controls;
+  if (show_source) {
+    frame_controls = Row {
+      Text::Format(app::strings::source_frame, index + 1, cur_loaded.frame_count)
+          .Style(TextStyle{.font = Font::Monospace(12.0F), .foreground = theme.colors.on_surface})
+          .With(Frame{.min_width = 102.0F}),
+      Slider(static_cast<float>(index))
+          .Range(0.0F, static_cast<float>(std::max(2U, cur_loaded.frame_count) - 1))
+          .Step(1.0F)
+          .OnChanged([frame_index](float value) { frame_index = static_cast<std::uint32_t>(value); })
+          .With(Grow(), Enabled(cur_loaded.frame_count > 1), Semantics{.label = app::strings::section_source}),
+    }.With(Frame{.height = 38.0F}, Spacing(16.0F), Padding(EdgeInsets::Symmetric(16.0F, 0.0F)),
+           CrossAlign(CrossAxisAlignment::Center), Background{theme.colors.surface});
+  }
+
   View stage_column = Column {
     Stack {
       StageBackdropCanvas(cur_backdrop, is_dark),
@@ -972,10 +1007,11 @@ View PackerWorkspace(State<bool> dark_mode) {
               .scale_mode = AlphaScaleMode::Contain,
               .hit_test = cur_pass_through ? AlphaHitTestMode::PassThrough : AlphaHitTestMode::Bounds,
           }),
+      show_source ? View(Image(frames[index]).Fit(ImageFit::Contain)) : View{},
       std::move(empty_prompt),
     }.With(Grow(1.0F), Align(HorizontalAlignment::Stretch, VerticalAlignment::Stretch)),
     Divider(),
-    std::move(bottom_bar),
+    show_source ? std::move(frame_controls) : std::move(bottom_bar),
   }.With(Grow(1.0F), CrossAlign(CrossAxisAlignment::Stretch));
 
   return Column {

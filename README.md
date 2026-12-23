@@ -2,6 +2,22 @@
 
 Cross-platform GPU-composited transparent-channel video playback library for [HuxerUI](https://github.com/HuxerUI/HuxerUI), built on [Lib-Media](https://github.com/HuxerUI/Lib-Media). Decodes split RGB+Alpha MP4 assets through each platform's native media stack and composites premultiplied-alpha `ExternalTexture` frames across Windows, macOS, iOS, Android, Linux, and Web.
 
+## Showcase
+
+### Transparent playback
+
+![The crystal astrolabe spins over checkerboard, light and dark backgrounds. A button beneath the video counts clicks before and after the switch to Heartbeats.](docs/showcase/transparent-playback.webp)
+
+Switch backgrounds in the [player](examples/preview) to see the glow around the crystal and the translucent hearts.
+With **Pass-Through** enabled, clicks reach the button beneath the video. Watch **Underlay Hits** increase.
+
+### From frames to an AlphaPlayer package
+
+![The packer scrubs through crystal animation frames, selects AlphaPlayer at 24 fps, exports the package and plays it against two backgrounds.](docs/showcase/sequence-to-alphaplayer.webp)
+
+Choose **Demo** in the [packer](examples/packer) to generate 60 frames, then drag the slider to inspect them.
+Select **AlphaPlayer** and **24** fps. **Export & Preview** writes `effect.mp4` and `config.json`, then plays the 2.5-second animation.
+
 ## Installation
 
 ### CMake
