@@ -106,7 +106,7 @@ else ()
     huxerui_use_library(huxerui_alphavideo PUBLIC
             TARGET HuxerUI::Media
             URL "https://github.com/HuxerUI/Lib-Media.git"
-            COMMIT "154fd1c95c35e0ff4d59ceef3ba61a317486efa6"
+            COMMIT "331d4ca0931e06fbe393d073ac0443c199838a7e"
     )
 endif ()
 
@@ -163,6 +163,12 @@ option(HUXERUI_ALPHAVIDEO_BUILD_TESTS "Build AlphaVideo unit, GPU, and UI test s
 if (HUXERUI_ALPHAVIDEO_BUILD_TESTS)
     enable_testing()
 
+    if (TARGET HuxerUI::huxerui_static)
+        set(ALPHAVIDEO_TEST_FRAMEWORK HuxerUI::huxerui_static)
+    else ()
+        set(ALPHAVIDEO_TEST_FRAMEWORK HuxerUI::huxerui)
+    endif ()
+
     if (NOT TARGET HuxerUI::testing)
         if (HUXERUI_HOME)
             find_package(HuxerUI CONFIG QUIET COMPONENTS testing
@@ -183,7 +189,7 @@ if (HUXERUI_ALPHAVIDEO_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/src"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests"
     )
-    target_link_libraries(alphavideo_unit_tests PRIVATE HuxerUI::AlphaVideo)
+    target_link_libraries(alphavideo_unit_tests PRIVATE HuxerUI::AlphaVideo ${ALPHAVIDEO_TEST_FRAMEWORK})
     add_test(NAME alphavideo_unit_tests COMMAND alphavideo_unit_tests)
 
     add_executable(alphavideo_packer_e2e_tests
@@ -196,7 +202,7 @@ if (HUXERUI_ALPHAVIDEO_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/packer/src"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests"
     )
-    target_link_libraries(alphavideo_packer_e2e_tests PRIVATE HuxerUI::AlphaVideo)
+    target_link_libraries(alphavideo_packer_e2e_tests PRIVATE HuxerUI::AlphaVideo ${ALPHAVIDEO_TEST_FRAMEWORK})
     add_test(NAME alphavideo_packer_e2e_tests COMMAND alphavideo_packer_e2e_tests)
 
     if (TARGET HuxerUI::testing)
@@ -227,6 +233,7 @@ if (HUXERUI_ALPHAVIDEO_BUILD_TESTS)
         target_compile_definitions(alphavideo_windows_gpu_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
         target_link_libraries(alphavideo_windows_gpu_tests PRIVATE
                 HuxerUI::AlphaVideo
+                ${ALPHAVIDEO_TEST_FRAMEWORK}
                 d3d11
                 dxgi
         )

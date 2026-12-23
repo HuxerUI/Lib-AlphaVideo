@@ -794,10 +794,10 @@ View PackerWorkspace(State<bool> dark_mode) {
           .content_types = {"image/png", "image/jpeg"},
           .allows_multiple = true,
       }))
-      .On<FileDropEvents::Entered>([drop_hovered](const FileDropOffer&, const FileDropEvent&) { drop_hovered = true; })
-      .On<FileDropEvents::Exited>([drop_hovered](const FileDropOffer&, const FileDropEvent&) { drop_hovered = false; })
+      .On<FileDropEvents::Entered>([drop_hovered](const ExternalDropOffer&, const ExternalDropEvent&) { drop_hovered = true; })
+      .On<FileDropEvents::Exited>([drop_hovered](const ExternalDropOffer&, const ExternalDropEvent&) { drop_hovered = false; })
       .On<FileDropEvents::Dropped>([busy, drop_hovered, decode_file_refs](
-                                       const std::vector<FileReference>& files, const FileDropEvent&) {
+                                       const std::vector<FileReference>& files, const ExternalDropEvent&) {
         drop_hovered = false;
         if (busy.Get()) {
           return;

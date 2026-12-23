@@ -671,10 +671,10 @@ View PreviewWorkspace(State<bool> dark_mode) {
             .content_types = {"video/mp4", "video/quicktime", "video/webm"},
             .allows_multiple = false,
         }))
-        .On<FileDropEvents::Entered>([drop_hovered](const FileDropOffer&, const FileDropEvent&) { drop_hovered = true; })
-        .On<FileDropEvents::Exited>([drop_hovered](const FileDropOffer&, const FileDropEvent&) { drop_hovered = false; })
+        .On<FileDropEvents::Entered>([drop_hovered](const ExternalDropOffer&, const ExternalDropEvent&) { drop_hovered = true; })
+        .On<FileDropEvents::Exited>([drop_hovered](const ExternalDropOffer&, const ExternalDropEvent&) { drop_hovered = false; })
         .On<FileDropEvents::Dropped>([drop_hovered, play_from_ref](
-                                         const std::vector<FileReference>& files, const FileDropEvent&) {
+                                         const std::vector<FileReference>& files, const ExternalDropEvent&) {
           drop_hovered = false;
           if (!files.empty()) {
             play_from_ref(files.front());
