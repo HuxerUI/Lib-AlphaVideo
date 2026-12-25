@@ -83,12 +83,12 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
   ButtonStyle btn_style = ButtonStyle::Default();
   btn_style.normal.background = spec.colors.surface_container_high;
   btn_style.normal.foreground = spec.colors.on_surface;
-  btn_style.normal.border = Border{.color = spec.colors.outline, .width = 1.0F};
+  btn_style.normal.border = Border(spec.colors.outline, 1.0F);
   btn_style.normal.corner_radii = CornerRadii{6.0F};
   btn_style.normal.shadow = Shadow{Color::Transparent(), {}, 0.0F, 0.0F};
   btn_style.disabled.background = spec.colors.surface_container;
   btn_style.disabled.foreground = spec.colors.on_surface_variant;
-  btn_style.disabled.border = Border{.color = spec.colors.outline, .width = 1.0F};
+  btn_style.disabled.border = Border(spec.colors.outline, 1.0F);
   btn_style.label_style = TextStyle{
       .font = Font::System(12.0F).WithWeight(FontWeight::Medium),
       .foreground = spec.colors.on_surface,
@@ -127,8 +127,8 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
   SelectStyle sel_style = SelectStyle::Default();
   sel_style.background = spec.colors.surface_container_low;
   sel_style.foreground = spec.colors.on_surface;
-  sel_style.border = Border{.color = spec.colors.outline, .width = 1.0F};
-  sel_style.focused_border = Border{.color = spec.colors.primary, .width = 1.0F};
+  sel_style.border = Border(spec.colors.outline, 1.0F);
+  sel_style.focused_border = Border(spec.colors.primary, 1.0F);
   sel_style.corner_radii = CornerRadii{6.0F};
   sel_style.trigger_padding = EdgeInsets::Symmetric(8.0F, 4.0F);
   sel_style.item_padding = EdgeInsets::Symmetric(10.0F, 6.0F);
@@ -139,7 +139,7 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
   sel_style.indicator = spec.colors.on_surface_variant;
   sel_style.popup_surface = SurfaceStyle{
       .background = spec.colors.surface,
-      .border = Border{.color = spec.colors.outline, .width = 1.0F},
+      .border = Border(spec.colors.outline, 1.0F),
       .corner_radii = CornerRadii{8.0F},
       .shadow = Shadow{Color::Rgb(0, 0, 0, dark ? 0.48F : 0.14F), {0.0F, 6.0F}, 18.0F, 0.0F},
   };
@@ -149,15 +149,15 @@ ThemeDefinition MakeProDesktopTheme(bool dark) {
 
   SegmentedButtonStyle seg_style = SegmentedButtonStyle::Default();
   seg_style.track_background = spec.colors.surface_container_low;
-  seg_style.track_border = Border{.color = spec.colors.outline, .width = 1.0F};
+  seg_style.track_border = Border(spec.colors.outline, 1.0F);
   seg_style.corner_radii = CornerRadii{6.0F};
   seg_style.segment_corner_radii = CornerRadii{4.0F};
   seg_style.track_padding = EdgeInsets::All(2.0F);
   seg_style.background = Color::Transparent();
   seg_style.selected_background = dark ? Color::Rgb(64, 57, 111) : Color::Rgb(232, 229, 255);
-  seg_style.border = Border{.color = Color::Transparent(), .width = 0.0F};
-  seg_style.selected_border = dark ? Border{.color = Color::Rgb(255, 255, 255, 0.06F), .width = 1.0F}
-                                   : Border{.color = Color::Rgb(0, 0, 0, 0.08F), .width = 1.0F};
+  seg_style.border = Border(Color::Transparent(), 0.0F);
+  seg_style.selected_border = dark ? Border(Color::Rgb(255, 255, 255, 0.06F), 1.0F)
+                                   : Border(Color::Rgb(0, 0, 0, 0.08F), 1.0F);
   seg_style.label_style = TextStyle{
       .font = Font::System(11.5F).WithWeight(FontWeight::Medium),
       .foreground = spec.colors.on_surface_variant,
@@ -263,7 +263,7 @@ View PrimaryAction(View content) {
   const Color fg = theme.colors.on_primary;
   style.normal.background = bg;
   style.normal.foreground = fg;
-  style.normal.border = Border{.color = Color::Transparent(), .width = 0.0F};
+  style.normal.border = Border(Color::Transparent(), 0.0F);
   style.normal.corner_radii = CornerRadii{6.0F};
   style.normal.shadow = Shadow{Color::Transparent(), {}, 0.0F, 0.0F};
   style.label_style = TextStyle{
