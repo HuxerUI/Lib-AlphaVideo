@@ -18,7 +18,7 @@ id        = "org.huxerui.lib.alphavideo"
 namespace = "huxerui::alphavideo"
 
 [dependencies]
-huxerui.huxerui = "0.9.6"
+huxerui.huxerui = "0.9.7"
 huxerui.media   = "0.1.0"
 
 [targets.huxerui_alphavideo]
