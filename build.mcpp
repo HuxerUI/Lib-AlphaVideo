@@ -1,9 +1,76 @@
-// The build program: huxerui.rules arrives through the huxerui dependency and schedules the composable transform
-// for the library's sources and the resource compiler for its resources.
+// Configure Linux GTK4 and Web compositor link flags, then run huxerui.rules.
 
+import std;
 import mcpp;
 import huxerui.rules;
 
+namespace {
+
+std::string quote(std::string_view value) {
+    std::string result = "'";
+    for (const char ch : value) {
+        if (ch == '\'') {
+            result += "'\\''";
+        } else {
+            result += ch;
+        }
+    }
+    return result + "'";
+}
+
+bool configure_linux() {
+    for (const char* var : {"PKG_CONFIG_PATH", "PKG_CONFIG_LIBDIR", "PKG_CONFIG_SYSROOT_DIR"}) {
+        mcpp::rerun_if_env_changed(var);
+    }
+    const std::string output = std::string(mcpp::out_dir()) + "/alphavideo-pkg-config.txt";
+    const std::string command = "pkg-config --cflags --libs 'gtk4 >= 4.14' > " + quote(output) + " 2>&1";
+    const bool success = std::system(command.c_str()) == 0;
+    std::ifstream flags(output);
+    if (!success || !flags) {
+        std::cerr << "Lib-AlphaVideo: Linux build requires gtk4 >= 4.14 via pkg-config.\n";
+        if (flags) {
+            std::cerr << flags.rdbuf();
+        }
+        return false;
+    }
+    std::string flag;
+    while (flags >> flag) {
+        if (flag.starts_with("-I")) {
+            mcpp::include_dir(flag.substr(2).c_str());
+        } else if (flag.starts_with("-L")) {
+            mcpp::link_search(flag.substr(2).c_str());
+        } else if (flag.starts_with("-l")) {
+            mcpp::link_lib(flag.substr(2).c_str());
+        } else if (flag.starts_with("-Wl,")) {
+            mcpp::link_flag(flag.c_str());
+        } else if (flag == "-pthread" || flag.starts_with("-msse") || flag.starts_with("-mfpmath")) {
+            // Dialect flags belong to the whole graph rather than one package's BMI.
+        } else {
+            mcpp::cxxflag(flag.c_str());
+        }
+    }
+    return true;
+}
+
+void configure_web() {
+    const std::string script = "platform/web/alpha_compositor.js";
+    mcpp::rerun_if_changed(script.c_str());
+    mcpp::link_flag("--bind");
+    mcpp::link_flag("--pre-js");
+    mcpp::link_flag((std::string(mcpp::manifest_dir()) + "/" + script).c_str());
+}
+
+} // namespace
+
 int main() {
-    return huxerui::rules::configure() ? 0 : 1;
+    if (!huxerui::rules::configure()) {
+        return 1;
+    }
+    const std::string_view os = mcpp::target_os();
+    if (os == "emscripten") {
+        configure_web();
+    } else if (os == "linux" && std::string_view(mcpp::target_env()) != "android" && !configure_linux()) {
+        return 1;
+    }
+    return 0;
 }

@@ -19,7 +19,7 @@ namespace = "huxerui::alphavideo"
 
 [dependencies]
 huxerui.huxerui = "0.9.6"
-# Add `huxerui.media` once Lib-Media publishes an mcpp manifest.
+huxerui.media   = "0.1.0"
 
 [targets.huxerui_alphavideo]
 kind = "lib"
